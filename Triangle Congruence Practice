@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Triangle Congruence Practice — Guided Worksheet (with Diagrams & Tracker)</title>
+<style>
+  :root {
+    --bg: #fafbfe;
+    --card: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-2: #0ea5e9;
+    --ok: #16a34a;
+    --err: #dc2626;
+    --warn: #b45309;
+    --border: #e5e7eb;
+    --field: #f8fafc;
+    --triA: #1e293b;     /* ΔABC stroke */
+    --triB: #334155;     /* ΔDEF stroke */
+    --mark1: #dc2626;    /* single-tick / first mark */
+    --mark2: #2563eb;    /* double-tick / second mark */
+    --mark3: #059669;    /* triple-tick / third mark */
+    --angle: #7c3aed;    /* angle arc */
+  }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: white; padding: 1rem 1.25rem;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
+  header p { margin: .25rem 0 0; opacity: .9; }
+
+  main { max-width: 1120px; margin: 1rem auto 3rem; padding: 0 1rem; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 1rem;
+  }
+  button {
+    appearance: none; border: 1px solid var(--border); border-radius: .5rem;
+    background: var(--card); color: var(--ink); padding: .55rem .8rem;
+    cursor: pointer; font-weight: 600;
+  }
+  button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+  button.warn { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+  button:hover { filter: brightness(0.98); }
+  button.primary:hover { filter: brightness(1.05); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: .75rem;
+    padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+  }
+  .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  .muted { color: var(--muted); font-size: .95rem; }
+  .givens { background: var(--field); border: 1px dashed var(--border); padding: .75rem; border-radius: .5rem; }
+  .givens ul { margin: .25rem 0 .25rem 1.25rem; }
+  .row { display: grid; grid-template-columns: 1fr; gap: .5rem; }
+  @media (min-width: 720px) {
+    .row-2 { grid-template-columns: 1fr 1fr; }
+  }
+  label { font-weight: 600; display: inline-block; margin-bottom: .25rem; }
+  textarea, input[type="text"] {
+    width: 100%; background: var(--field); border: 1px solid var(--border);
+    border-radius: .5rem; padding: .6rem .7rem; resize: vertical; min-height: 2.4rem;
+    font: inherit;
+  }
+  fieldset {
+    border: 1px solid var(--border); border-radius: .65rem; padding: .75rem;
+    background: #fcfcff;
+  }
+  legend { font-weight: 700; padding: 0 .35rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .badge { display: inline-block; padding: .15rem .5rem; border-radius: .4rem; background: #eef2ff; color: #3730a3; font-size: .85rem; }
+  .feedback { margin-top: .5rem; font-weight: 700; }
+  .ok { color: var(--ok); }
+  .err { color: var(--err); }
+  .hint { background: #f1f5f9; padding: .6rem .75rem; border-radius: .5rem; border: 1px dashed var(--border); }
+  .small { font-size: .9rem; }
+  .footer-note { color: var(--muted); font-size: .85rem; margin-top: .75rem; }
+
+  /* SVG helpers */
+  .svg-wrap { margin-top: .75rem; }
+  svg { width: 100%; height: auto; border: 1px solid var(--border); border-radius: .5rem; background: #fff; }
+  .triA { stroke: var(--triA); fill: none; stroke-width: 2; }
+  .triB { stroke: var(--triB); fill: none; stroke-width: 2; }
+  .lbl { font: 600 12px/1 system-ui, sans-serif; fill: #111827; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  .tick { stroke-linecap: round; stroke-width: 2.2; }
+  .arc { fill: none; stroke-width: 2.2; }
+  .rightbox { fill: none; stroke: #111827; stroke-width: 2; }
+
+  /* Scoreboard */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+  .stat {
+    background: var(--field); border: 1px solid var(--border); border-radius: .6rem; padding: .6rem .7rem;
+    text-align: center;
+  }
+  .stat .label { color: var(--muted); font-size: .85rem; }
+  .stat .value { font-size: 1.2rem; font-weight: 800; }
+  .history { margin-top: .6rem; display: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid var(--border); padding: .45rem .5rem; font-size: .92rem; }
+  th { background: #f8fafc; text-align: left; }
+  .correct { color: var(--ok); font-weight: 700; }
+  .incorrect { color: var(--err); font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Triangle Congruence Practice — Guided Worksheet</h1>
+  <p>Generate a problem, analyze the givens, see the diagram, and choose the correct rule (SSS, SAS, ASA, AAS, HL).</p>
+</header>
+
+<main>
+  <section class="card" aria-live="polite" aria-atomic="true">
+    <div class="toolbar" role="group" aria-label="Controls">
+      <button id="newProblemBtn" class="primary">➕ Generate New Problem</button>
+      <button id="checkBtn">✅ Check Answer</button>
+      <button id="revealBtn" class="warn">👀 Reveal Answer Key</button>
+      <button id="resetBtn">♻️ Reset Responses</button>
+      <button id="exportBtn">⬇️ Export Responses (JSON)</button>
+      <button id="printBtn">🖨️ Print</button>
+    </div>
+    <div class="muted small">Problem ID: <span id="problemId">—</span> &middot; Type: <span id="problemType">—</span></div>
+    <h2>Problem</h2>
+    <p id="problemText" class="small" style="margin:.5rem 0 0;"></p>
+
+    <div class="svg-wrap" aria-label="Congruent triangles diagram">
+      <svg id="diagram" viewBox="0 0 640 280" role="img" aria-labelledby="diagramTitle diagramDesc">
+        <title id="diagramTitle">Triangle Congruence Diagram</title>
+        <desc id="diagramDesc">Two triangles labeled ABC and DEF with markings that match the given information.</desc>
+      </svg>
+    </div>
+
+    <div class="givens" style="margin-top:.75rem;">
+      <strong>Givens:</strong>
+      <ul id="givensList"></ul>
+      <div id="extraHints" class="muted small"></div>
+    </div>
+    <div id="answerKey" class="hint" style="display:none; margin-top:.75rem;"></div>
+    <div id="ruleFeedback" class="feedback" aria-live="polite" style="margin-top:.5rem;"></div>
+  </section>
+
+  <!-- Progress Tracker -->
+  <section class="card" id="scoreCard">
+    <h2>Progress Tracker</h2>
+    <div class="stats">
+      <div class="stat"><div class="label">Attempts</div><div id="st_attempts" class="value">0</div></div>
+      <div class="stat"><div class="label">Correct</div><div id="st_correct" class="value">0</div></div>
+      <div class="stat"><div class="label">Incorrect</div><div id="st_incorrect" class="value">0</div></div>
+      <div class="stat"><div class="label">Accuracy</div><div id="st_accuracy" class="value">—</div></div>
+      <div class="stat"><div class="label">Current Streak</div><div id="st_streak" class="value">0</div></div>
+    </div>
+    <div class="toolbar" style="margin-top:.6rem;">
+      <button id="toggleHistoryBtn">📜 Show History</button>
+      <button id="exportCsvBtn">📤 Export Scores (CSV)</button>
+      <button id="resetStatsBtn">🧹 Reset Stats</button>
+    </div>
+    <div class="history" id="historyWrap">
+      <table id="historyTable" aria-label="Answer history">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Timestamp</th>
+            <th>Problem ID</th>
+            <th>Type</th>
+            <th>Chosen</th>
+            <th>Correct?</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted small">Note: Each problem is counted once. If you change your selection after checking, stats are not altered for that problem.</p>
+    </div>
+  </section>
+
+  <!-- Section 1 -->
+  <section class="card">
+    <h2>1) Look at the Problem</h2>
+    <p class="muted small">What information does the problem give you? Write down anything you already know.</p>
+    <div class="row">
+      <div>
+        <label for="sidesEqual">What sides are marked as equal?</label>
+        <textarea id="sidesEqual" rows="3" placeholder="e.g., AB ≅ DE, BC ≅ EF"></textarea>
+      </div>
+      <div>
+        <label for="anglesMarked">What angles are marked or labeled?</label>
+        <textarea id="anglesMarked" rows="3" placeholder="e.g., ∠B ≅ ∠E"></textarea>
+      </div>
+      <div>
+        <label for="specialWords">Any special words (midpoint, bisects, perpendicular, parallel)?</label>
+        <textarea id="specialWords" rows="3" placeholder="e.g., perpendicular → right angle; bisects → two equal parts"></textarea>
+      </div>
+      <div>
+        <label for="diagramMarks">What marks appear on the diagram?</label>
+        <textarea id="diagramMarks" rows="3" placeholder="e.g., tick marks on sides, right-angle squares, angle arcs"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section class="card">
+    <h2>2) Identify the Triangles</h2>
+    <div class="row row-2">
+      <div>
+        <label for="howMany">How many triangles do you see?</label>
+        <input id="howMany" type="text" placeholder="e.g., 2" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="sharedSide">Do they share a side?</label>
+        <input id="sharedSide" type="text" placeholder="Yes/No and which side (if any)" />
+      </div>
+      <div>
+        <label for="verticalAngles">Are there vertical angles or angles on a straight line?</label>
+        <input id="verticalAngles" type="text" placeholder="Yes/No; list them if yes" />
+      </div>
+      <div>
+        <label for="rightTriangle">Is either triangle a right triangle?</label>
+        <input id="rightTriangle" type="text" placeholder="Yes/No; which vertex" />
+      </div>
+    </div>
+    <div class="row row-2" style="margin-top:.5rem;">
+      <div>
+        <label for="congruentSides">List known congruent sides:</label>
+        <input id="congruentSides" type="text" placeholder="e.g., AB ≅ DE, BC ≅ EF" />
+      </div>
+      <div>
+        <label for="congruentAngles">List known congruent angles:</label>
+        <input id="congruentAngles" type="text" placeholder="e.g., ∠B ≅ ∠E" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section class="card">
+    <h2>3) Find Out What You Need to Show</h2>
+    <fieldset>
+      <legend>What is the problem asking you to prove or find? (Check all that apply)</legend>
+      <div class="choices small">
+        <label><input type="checkbox" name="goals" value="congruence"> Prove the triangles are congruent</label>
+        <label><input type="checkbox" name="goals" value="angle"> Find a missing angle</label>
+        <label><input type="checkbox" name="goals" value="side"> Find a missing side</label>
+        <label><input type="checkbox" name="goals" value="segmentsEqual"> Prove two segments are equal</label>
+        <label><input type="checkbox" name="goals" value="anglesEqual"> Prove two angles are equal</label>
+        <label><input type="checkbox" name="goals" value="other"> Other</label>
+      </div>
+    </fieldset>
+    <div class="row" style="margin-top:.5rem;">
+      <div>
+        <label for="goalHelp">Which given pieces help you reach the goal?</label>
+        <textarea id="goalHelp" rows="3" placeholder="e.g., AB ≅ DE and BC ≅ EF give two sides; ∠B ≅ ∠E gives the included angle"></textarea>
+      </div>
+      <div>
+        <label for="missingFirst">Is something missing you must figure out first?</label>
+        <textarea id="missingFirst" rows="3" placeholder="e.g., Use vertical angles or linear pairs to find matching angles"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4 -->
+  <section class="card">
+    <h2>4) Review Triangle Congruence Shortcuts</h2>
+    <p class="muted small">Which shortcuts might apply?</p>
+    <div class="choices">
+      <span class="badge">SSS</span>
+      <span class="badge">SAS</span>
+      <span class="badge">ASA</span>
+      <span class="badge">AAS</span>
+      <span class="badge">HL</span>
+    </div>
+    <div class="row" style="margin-top:.5rem;">
+      <div>
+        <label for="possibleShortcuts">List any that could work:</label>
+        <textarea id="possibleShortcuts" rows="2"></textarea>
+      </div>
+      <div>
+        <label for="findMissingStrategies">If not enough info, how could you find it?</label>
+        <textarea id="findMissingStrategies" rows="2" placeholder="Vertical angles, linear pairs, shared sides, parallel lines, isosceles properties"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5 -->
+  <section class="card">
+    <h2>5) Choose the Best Congruence Rule</h2>
+    <fieldset>
+      <legend>Which congruence shortcut will you use?</legend>
+      <div class="choices" role="radiogroup" aria-label="Choose congruence rule">
+        <label><input type="radio" name="rule" value="SSS"> SSS</label>
+        <label><input type="radio" name="rule" value="SAS"> SAS</label>
+        <label><input type="radio" name="rule" value="ASA"> ASA</label>
+        <label><input type="radio" name="rule" value="AAS"> AAS</label>
+        <label><input type="radio" name="rule" value="HL"> HL</label>
+      </div>
+    </fieldset>
+    <div class="row" style="margin-top:.5rem;">
+      <div>
+        <label for="whyWorks">Explain why this shortcut works (What sides/angles match?)</label>
+        <textarea id="whyWorks" rows="3" placeholder="e.g., AB ≅ DE and BC ≅ EF, and ∠B ≅ ∠E (included) → SAS"></textarea>
+      </div>
+      <div>
+        <label for="finalConclusion">What conclusion can you now make?</label>
+        <textarea id="finalConclusion" rows="3" placeholder="e.g., ΔABC ≅ ΔDEF by SAS"></textarea>
+      </div>
+    </div>
+    <p class="footer-note">Tip: After proving triangles congruent, you can use CPCTC (Corresponding Parts of Congruent Triangles are Congruent) to prove matching sides/angles.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  // --- Utilities ---
+  const $ = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+  const storeKey = 'triangle_congruence_guided_state_v3_svg_tracker';
+  const scoreKey = 'triangle_congruence_score_v1';
+
+  let state = {
+    problemId: '',
+    type: '',
+    givens: [],
+    text: '',
+    extra: '',
+    rule: '',
+    mapping: {A:'D', B:'E', C:'F'},
+    points: {A:null,B:null,C:null,D:null,E:null,F:null},
+    graded: false  // NEW: prevent double-counting a problem
+  };
+
+  let scoreData = { history: [] }; // {id, type, chosen, correct, ts}
+
+  function uid() { return 'P' + Math.random().toString(36).slice(2, 9).toUpperCase(); }
+
+  function saveDraft() {
+    const answers = collectAnswers();
+    localStorage.setItem(storeKey, JSON.stringify({state, answers}));
+  }
+  function loadDraft() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
+      if (saved.state && saved.answers) {
+        state = saved.state;
+        renderProblem();
+        fillAnswers(saved.answers);
+      }
+    } catch(e) {}
+  }
+  function saveScores() {
+    localStorage.setItem(scoreKey, JSON.stringify(scoreData));
+  }
+  function loadScores() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(scoreKey) || '{}');
+      if (saved && Array.isArray(saved.history)) {
+        scoreData = saved;
+      }
+    } catch(e) {}
+    updateScoreboard();
+  }
+
+  function resetResponses() {
+    ['sidesEqual','anglesMarked','specialWords','diagramMarks',
+     'howMany','sharedSide','verticalAngles','rightTriangle',
+     'congruentSides','congruentAngles','goalHelp','missingFirst',
+     'possibleShortcuts','findMissingStrategies','whyWorks','finalConclusion'
+    ].forEach(id => { const el = $('#'+id); if (el) el.value = ''; });
+
+    $$('input[name="goals"]').forEach(cb => cb.checked = false);
+    $$('input[name="rule"]').forEach(rb => { rb.checked = false; rb.disabled = false; });
+    $('#ruleFeedback').textContent = '';
+    state.graded = false;
+    saveDraft();
+  }
+
+  function collectAnswers() {
+    return {
+      sidesEqual: $('#sidesEqual').value,
+      anglesMarked: $('#anglesMarked').value,
+      specialWords: $('#specialWords').value,
+      diagramMarks: $('#diagramMarks').value,
+      howMany: $('#howMany').value,
+      sharedSide: $('#sharedSide').value,
+      verticalAngles: $('#verticalAngles').value,
+      rightTriangle: $('#rightTriangle').value,
+      congruentSides: $('#congruentSides').value,
+      congruentAngles: $('#congruentAngles').value,
+      goals: $$('input[name="goals"]:checked').map(x => x.value),
+      goalHelp: $('#goalHelp').value,
+      missingFirst: $('#missingFirst').value,
+      possibleShortcuts: $('#possibleShortcuts').value,
+      findMissingStrategies: $('#findMissingStrategies').value,
+      rule: ($('input[name="rule"]:checked')||{}).value || '',
+      whyWorks: $('#whyWorks').value,
+      finalConclusion: $('#finalConclusion').value
+    };
+  }
+
+  function fillAnswers(ans) {
+    Object.entries(ans).forEach(([k,v])=>{
+      if (Array.isArray(v)) return;
+      const el = document.getElementById(k);
+      if (el && 'value' in el) el.value = v || '';
+    });
+    if (ans.goals) {
+      $$('input[name="goals"]').forEach(cb => cb.checked = ans.goals.includes(cb.value));
+    }
+    if (ans.rule) {
+      const rb = $$('input[name="rule"]').find(r => r.value === ans.rule);
+      if (rb) rb.checked = true;
+    }
+  }
+
+  function copyToClipboard(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+
+  // --- Problem generator ---
+  function randomPick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function genProblem() {
+    const types = ['SSS','SAS','ASA','AAS','HL'];
+    const type = randomPick(types);
+    const id = uid();
+
+    const givens = [];
+    let extra = '';
+    let text = 'Consider triangles ΔABC and ΔDEF. Use the given information to determine whether the triangles are congruent and, if so, by which shortcut.';
+
+    switch(type) {
+      case 'SSS':
+        givens.push('AB ≅ DE', 'BC ≅ EF', 'AC ≅ DF');
+        extra = 'All three pairs of corresponding sides are congruent.';
+        break;
+      case 'SAS':
+        givens.push('AB ≅ DE', 'BC ≅ EF', '∠B ≅ ∠E');
+        extra = 'Two sides and the included angle are congruent.';
+        break;
+      case 'ASA':
+        givens.push('∠A ≅ ∠D', '∠B ≅ ∠E', 'AB ≅ DE');
+        extra = 'Two angles and the included side are congruent.';
+        break;
+      case 'AAS':
+        givens.push('∠A ≅ ∠D', '∠B ≅ ∠E', 'AC ≅ DF');
+        extra = 'Two angles and a non‑included side are congruent.';
+        break;
+      case 'HL':
+        givens.push('∠B and ∠E are right angles', 'AC ≅ DF (hypotenuse)', 'AB ≅ DE (leg)');
+        extra = 'Right triangles: Hypotenuse and one corresponding leg are congruent.';
+        break;
+    }
+
+    state = {
+      problemId: id,
+      type,
+      givens,
+      text,
+      extra,
+      rule: type,
+      mapping: {A:'D', B:'E', C:'F'},
+      points: {A:null,B:null,C:null,D:null,E:null,F:null},
+      graded: false
+    };
+    renderProblem(true);
+    resetResponses();
+    $('#howMany').value = '2';
+    if (type === 'HL') { $('#rightTriangle').value = 'Yes (∠B and ∠E)'; }
+    saveDraft();
+  }
+
+  function explanationFor(type) {
+    switch(type) {
+      case 'SSS':
+        return 'All three corresponding sides match (AB ≅ DE, BC ≅ EF, AC ≅ DF).';
+      case 'SAS':
+        return 'Two corresponding sides and the included angle match (AB ≅ DE, BC ≅ EF, and ∠B ≅ ∠E between them).';
+      case 'ASA':
+        return 'Two corresponding angles and the included side match (∠A ≅ ∠D, ∠B ≅ ∠E, and included side AB ≅ DE).';
+      case 'AAS':
+        return 'Two corresponding angles and a non‑included side match (∠A ≅ ∠D, ∠B ≅ ∠E, and non‑included side AC ≅ DF).';
+      case 'HL':
+        return 'Both triangles are right; their hypotenuse and a corresponding leg match (AC ≅ DF and AB ≅ DE).';
+      default:
+        return '';
+    }
+  }
+
+  function renderProblem() {
+    $('#problemId').textContent = state.problemId || '—';
+    $('#problemType').textContent = state.type || '—';
+    $('#problemText').textContent = state.text || '';
+    const ul = $('#givensList');
+    ul.innerHTML = '';
+    (state.givens || []).forEach(g => {
+      const li = document.createElement('li'); li.textContent = g; ul.appendChild(li);
+    });
+    $('#extraHints').textContent = state.extra || '';
+
+    const expl = explanationFor(state.type);
+    const key = `
+      <strong>Answer Key:</strong><br/>
+      Triangles are congruent by <strong>${state.type}</strong>.<br/>
+      <em>Reasoning:</em> ${expl}<br/>
+      <em>Correspondence:</em> ΔABC ↔ ΔDEF (A↔D, B↔E, C↔F).
+    `.trim();
+    const ak = $('#answerKey'); ak.innerHTML = key; ak.style.display = 'none';
+
+    renderDiagram();
+    $('#ruleFeedback').textContent = '';
+    // Enable choices again (in case previous was graded & locked)
+    $$('input[name="rule"]').forEach(r => r.disabled = false);
+  }
+
+  // --- Geometry helpers for SVG ---
+  function V(x,y){ return {x,y}; }
+  function add(p,q){ return {x: p.x+q.x, y: p.y+q.y}; }
+  function sub(p,q){ return {x: p.x-q.x, y: p.y-q.y}; }
+  function mul(p,k){ return {x: p.x*k, y: p.y*k}; }
+  function len(p){ return Math.hypot(p.x,p.y); }
+  function norm(p){ const L=len(p)||1; return {x: p.x/L, y: p.y/L}; }
+  function perp(p){ return {x: -p.y, y: p.x}; }
+  function mid(p,q){ return {x:(p.x+q.x)/2, y:(p.y+q.y)/2}; }
+  function angleOf(v){ return Math.atan2(v.y, v.x); }
+  function svgEl(tag, attrs){ const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k,v] of Object.entries(attrs||{})) el.setAttribute(k, v); return el; }
+  function label(svg, text, p, dx=0, dy=-6) { const t = svgEl('text', {x:p.x+dx, y:p.y+dy, class:'lbl', 'aria-hidden':'true'}); t.textContent = text; svg.appendChild(t); }
+  function line(svg, p1, p2, cls) { const l = svgEl('line', {x1:p1.x, y1:p1.y, x2:p2.x, y2:p2.y, class:cls}); svg.appendChild(l); }
+  function drawTriangle(svg, pA, pB, pC, cls) { line(svg, pA, pB, cls); line(svg, pB, pC, cls); line(svg, pC, pA, cls); }
+  function tickMarks(svg, p1, p2, count, color) {
+    const m = mid(p1,p2), v = sub(p2,p1), u = norm(v), n = norm(perp(u));
+    const tickLen = 12, spacing = 6, centerOffset = (count-1)*spacing/2;
+    for (let i=0; i<count; i++){
+      const o = (i*spacing - centerOffset);
+      const base = add(m, mul(u, o)); const a = add(base, mul(n, -tickLen/2)); const b = add(base, mul(n, tickLen/2));
+      const L = svgEl('line', {x1:a.x, y1:a.y, x2:b.x, y2:b.y, class:'tick', stroke: color});
+      svg.appendChild(L);
+    }
+  }
+  function angleArc(svg, center, p1, p2, color, radius=24) {
+    const v1 = norm(sub(p1,center)), v2 = norm(sub(p2,center));
+    let a1 = angleOf(v1), a2 = angleOf(v2); let da = a2 - a1;
+    while (da <= -Math.PI) da += 2*Math.PI; while (da > Math.PI) da -= 2*Math.PI;
+    const sweep = da >= 0 ? 1 : 0;
+    if (da < 0) { const tmp=a1; a1=a2; a2=tmp; da = -da; }
+    const start = {x: center.x + radius*Math.cos(a1), y: center.y + radius*Math.sin(a1)};
+    const end   = {x: center.x + radius*Math.cos(a2), y: center.y + radius*Math.sin(a2)};
+    const arc = svgEl('path', {
+      d: `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${da>Math.PI?1:0} ${sweep} ${end.x} ${end.y}`,
+      class:'arc', stroke: color
+    });
+    svg.appendChild(arc);
+  }
+  function rightAngleBox(svg, vertex, along1, along2, size=16) {
+    const u = norm(sub(along1, vertex)), v = norm(sub(along2, vertex));
+    const p1 = add(vertex, mul(u, size)); const p2 = add(p1, mul(v, size)); const p3 = add(vertex, mul(v, size));
+    const path = svgEl('path', { d: `M ${vertex.x} ${vertex.y} L ${p1.x} ${p1.y} L ${p2.x} ${p2.y} L ${p3.x} ${p3.y} Z`, class: 'rightbox' });
+    svg.appendChild(path);
+  }
+
+  function renderDiagram() {
+    const svg = $('#diagram');
+    svg.innerHTML = '';
+
+    // Left triangle ΔABC (general)
+    let A = {x:70, y:210}, B = {x:170, y:70}, C = {x:310, y:215};
+    if (state.type === 'HL') { // enforce right angle at B
+      A = {x:70, y:220}; B = {x:170, y:220}; C = {x:170, y:90};
+    }
+
+    // Right triangle ΔDEF: mirror vertically around y=140, then shift x by +300
+    const mirrorY = 140;
+    let D = {x:A.x+300, y: 2*mirrorY - A.y};
+    let E = {x:B.x+300, y: 2*mirrorY - B.y};
+    let F = {x:C.x+300, y: 2*mirrorY - C.y};
+
+    state.points = {A,B,C,D,E,F};
+
+    drawTriangle(svg, A,B,C, 'triA');
+    drawTriangle(svg, D,E,F, 'triB');
+
+    label(svg, 'A', A); label(svg, 'B', B); label(svg, 'C', C);
+    label(svg, 'D', D); label(svg, 'E', E); label(svg, 'F', F);
+
+    const col1 = getComputedStyle(document.documentElement).getPropertyValue('--mark1').trim();
+    const col2 = getComputedStyle(document.documentElement).getPropertyValue('--mark2').trim();
+    const col3 = getComputedStyle(document.documentElement).getPropertyValue('--mark3').trim();
+    const colA = getComputedStyle(document.documentElement).getPropertyValue('--angle').trim();
+
+    if (state.type === 'SSS') {
+      tickMarks(svg, A,B, 1, col1); tickMarks(svg, D,E, 1, col1);
+      tickMarks(svg, B,C, 2, col2); tickMarks(svg, E,F, 2, col2);
+      tickMarks(svg, A,C, 3, col3); tickMarks(svg, D,F, 3, col3);
+    }
+    if (state.type === 'SAS') {
+      tickMarks(svg, A,B, 1, col1); tickMarks(svg, D,E, 1, col1);
+      tickMarks(svg, B,C, 2, col2); tickMarks(svg, E,F, 2, col2);
+      angleArc(svg, B, A, C, colA, 22); angleArc(svg, E, D, F, colA, 22);
+    }
+    if (state.type === 'ASA') {
+      angleArc(svg, A, B, C, colA, 20); angleArc(svg, D, E, F, colA, 20);
+      angleArc(svg, B, A, C, colA, 22); angleArc(svg, E, D, F, colA, 22);
+      tickMarks(svg, A,B, 1, col1); tickMarks(svg, D,E, 1, col1);
+    }
+    if (state.type === 'AAS') {
+      angleArc(svg, A, B, C, colA, 20); angleArc(svg, D, E, F, colA, 20);
+      angleArc(svg, B, A, C, colA, 22); angleArc(svg, E, D, F, colA, 22);
+      tickMarks(svg, A,C, 1, col1); tickMarks(svg, D,F, 1, col1);
+    }
+    if (state.type === 'HL') {
+      rightAngleBox(svg, B, A, C, 16); rightAngleBox(svg, E, D, F, 16);
+      tickMarks(svg, A,C, 2, col2); tickMarks(svg, D,F, 2, col2);
+      tickMarks(svg, A,B, 1, col1); tickMarks(svg, D,E, 1, col1);
+    }
+  }
+
+  // --- Scoring & History ---
+  function alreadyRecorded(id) {
+    return scoreData.history.some(h => h.id === id);
+  }
+
+  function recordResult(correct, chosen) {
+    // Only record once per problem ID
+    if (alreadyRecorded(state.problemId)) return;
+    scoreData.history.push({
+      id: state.problemId,
+      type: state.type,
+      chosen,
+      correct,
+      ts: new Date().toISOString()
+    });
+    saveScores();
+    updateScoreboard();
+  }
+
+  function computeStats() {
+    const attempts = scoreData.history.length;
+    const correct = scoreData.history.filter(h => h.correct).length;
+    const incorrect = attempts - correct;
+    const accuracy = attempts ? Math.round((correct/attempts)*100) : null;
+    // current streak: count trailing trues from end
+    let streak = 0;
+    for (let i = scoreData.history.length - 1; i >= 0; i--) {
+      if (scoreData.history[i].correct) streak++;
+      else break;
+    }
+    return {attempts, correct, incorrect, accuracy, streak};
+  }
+
+  function updateScoreboard() {
+    const st = computeStats();
+    $('#st_attempts').textContent = st.attempts;
+    $('#st_correct').textContent = st.correct;
+    $('#st_incorrect').textContent = st.incorrect;
+    $('#st_accuracy').textContent = st.accuracy === null ? '—' : (st.accuracy + '%');
+    $('#st_streak').textContent = st.streak;
+
+    // Render history (latest first)
+    const tbody = $('#historyTable tbody');
+    tbody.innerHTML = '';
+    const rows = [...scoreData.history].map((h, idx) => ({...h, n: idx+1})).reverse();
+    rows.forEach((h, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${rows.length - i}</td>
+        <td>${new Date(h.ts).toLocaleString()}</td>
+        <td>${h.id}</td>
+        <td>${h.type}</td>
+        <td>${h.chosen || '—'}</td>
+        <td class="${h.correct ? 'correct' : 'incorrect'}">${h.correct ? 'Correct' : 'Incorrect'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportCsv() {
+    const header = ['Timestamp','ProblemID','Type','Chosen','Correct'];
+    const lines = [header.join(',')];
+    scoreData.history.forEach(h => {
+      lines.push([
+        h.ts,
+        h.id,
+        h.type,
+        h.chosen || '',
+        h.correct ? 'TRUE' : 'FALSE'
+      ].map(cell => /[",\n]/.test(cell) ? `"${cell.replace(/"/g,'""')}"` : cell).join(','));
+    });
+    const csv = lines.join('\n');
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'triangle_congruence_scores.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Check Answer & UI actions ---
+  function checkAnswer() {
+    const chosen = ($('input[name="rule"]:checked') || {}).value || '';
+    const fb = $('#ruleFeedback');
+    if (!chosen) {
+      fb.innerHTML = '<span class="err">Please select a congruence rule.</span>';
+      return;
+    }
+    const isCorrect = (chosen === state.rule);
+
+    // Feedback UI
+    if (isCorrect) {
+      fb.innerHTML = '<span class="ok">✅ Correct! ΔABC ≅ ΔDEF by ' + chosen + '.</span>';
+    } else {
+      fb.innerHTML = '<span class="err">❌ Not quite. Compare the diagram markings: included vs. non‑included angles and right‑triangle cues (HL).</span>';
+    }
+
+    // Record only once per problem
+    if (!state.graded) {
+      recordResult(isCorrect, chosen);
+      state.graded = true;
+      // Optional: lock choices after grading to avoid confusion about recorded attempt
+      $$('input[name="rule"]').forEach(r => r.disabled = true);
+    }
+
+    saveDraft();
+    // Scroll feedback into view (for long pages)
+    fb.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  function revealKey() {
+    const ak = $('#answerKey');
+    ak.style.display = (ak.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function exportResponses() {
+    const payload = {
+      timestamp: new Date().toISOString(),
+      problem: state,
+      answers: collectAnswers()
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const ta = document.createElement('textarea');
+    ta.value = json;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    alert('Responses copied to clipboard as JSON. Paste into a document or email.');
+  }
+
+  // --- Wire up events ---
+  $('#newProblemBtn').addEventListener('click', genProblem);
+  $('#checkBtn').addEventListener('click', checkAnswer);
+  $('#revealBtn').addEventListener('click', revealKey);
+  $('#resetBtn').addEventListener('click', resetResponses);
+  $('#exportBtn').addEventListener('click', exportResponses);
+  $('#printBtn').addEventListener('click', () => window.print());
+
+  $('#toggleHistoryBtn').addEventListener('click', () => {
+    const wrap = $('#historyWrap');
+    wrap.style.display = (wrap.style.display === 'none' || !wrap.style.display) ? 'block' : 'none';
+    $('#toggleHistoryBtn').textContent = wrap.style.display === 'block' ? '📜 Hide History' : '📜 Show History';
+  });
+  $('#exportCsvBtn').addEventListener('click', exportCsv);
+  $('#resetStatsBtn').addEventListener('click', () => {
+    if (confirm('Reset all stats and history? This cannot be undone.')) {
+      scoreData = {history: []};
+      saveScores();
+      updateScoreboard();
+    }
+  });
+
+  // Autosave on change
+  document.addEventListener('input', saveDraft);
+  document.addEventListener('change', saveDraft);
+
+  // init
+  loadScores();
+  loadDraft();
+  if (!state.problemId) {
+    genProblem();
+  } else {
+    renderProblem();
+  }
+})();
+</script>
+</body>
+</html>
+``
